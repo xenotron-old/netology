@@ -1,8 +1,8 @@
 ---
 - name: Развертывание Apache Kafka из архива на localhost
   hosts: localhost
-  connection: local          # без SSH, прямо на машине управления
-  become: yes                # нужен sudo для записи в /opt
+  connection: local          
+  become: yes                
   vars:
     kafka_version: "3.9.2"
     kafka_download_url: "https://archive.apache.org/dist/kafka/{{ kafka_version }}/kafka_2.13-{{ kafka_version }}.tgz"
@@ -32,7 +32,7 @@
         creates: "{{ kafka_extracted_dir }}"
         mode: '0755'
 
-    - name: Удалить временный архив (опционально)
+    - name: Удалить временный архив
       ansible.builtin.file:
         path: "{{ kafka_archive_tmp }}"
         state: absent
