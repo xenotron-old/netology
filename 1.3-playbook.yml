@@ -1,0 +1,24 @@
+---
+- name: Изменение приветствия системы (MOTD)
+  hosts: local
+  become: true
+  vars_files:
+    - 1.3-hi.yml
+
+  tasks:
+    - name: Записать новое приветствие в /etc/motd
+      ansible.builtin.copy:
+        content: "{{ motd_message }}\n"
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Проверить содержимое /etc/motd
+      ansible.builtin.command: cat /etc/motd
+      register: motd_check
+      changed_when: false
+
+    - name: Показать текущий MOTD
+      ansible.builtin.debug:
+        msg: "{{ motd_check.stdout_lines }}"
