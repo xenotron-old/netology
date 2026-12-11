@@ -1,0 +1,39 @@
+---
+- name: Изменение приветствия системы (MOTD)
+  hosts: local
+  become: true
+  vars_files:
+    - 2-hi.yml
+
+  tasks:
+    - name: Собрать факты об управляемом хосте
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
+          - "!min"
+          - network
+
+    # ---------- Вариант 1: IP берём из ansible_default_ipv4 ----------
+    # (не работает, если нет default-маршрута — тогда смотрите Вариант 2)
+
+    - name: Сформировать содержимое MOTD
+      ansible.builtin.set_fact:
+        motd_content: |
+          ============================================
+            Hostname : {{ ansible_hostname }}
+            IP-адрес : {{ ansible_default_ipv4.address | default('N/A') }}
+          ============================================
+            {{ motd_wish }}
+          ============================================
+
+    - name: Записать новое приветствие в /etc/motd
+      ansible.builtin.copy:
+        content: "{{ motd_content }}"
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Показать итоговый MOTD
+      ansible.builtin.debug:
+        msg: "{{ motd_content.splitlines() }}"
